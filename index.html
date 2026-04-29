@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Acțiune – Strategia Sistemului Penitenciar 2024-2030 | ANP</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --anp-blue: #1a3a6b;
+    --anp-gold: #c8a84b;
+    --anp-light: #e8edf5;
+    --status-none: #6b7280;
+    --status-progress: #2563eb;
+    --status-done: #16a34a;
+    --status-delay: #dc2626;
+    --status-none-bg: #f3f4f6;
+    --status-progress-bg: #eff6ff;
+    --status-done-bg: #f0fdf4;
+    --status-delay-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f7; color: #1f2937; font-size: 14px; }
+
+  /* === HEADER === */
+  .header {
+    background: linear-gradient(135deg, var(--anp-blue) 0%, #0f2547 100%);
+    color: white;
+    padding: 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 28px;
+    border-bottom: 2px solid var(--anp-gold);
+  }
+  .header-logo {
+    width: 64px;
+    height: 64px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+    border: 3px solid var(--anp-gold);
+  }
+  .header-title h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  .header-title h2 { font-size: 13px; font-weight: 400; opacity: 0.85; margin-top: 3px; }
+  .header-title h3 { font-size: 11px; font-weight: 400; opacity: 0.65; margin-top: 2px; }
+  .header-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 28px;
+    background: rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .header-subtitle { font-size: 12px; opacity: 0.75; }
+
+  /* === STATS BAR === */
+  .stats-bar {
+    display: flex;
+    gap: 10px;
+    padding: 14px 28px;
+    background: white;
+    border-bottom: 1px solid #dde1ea;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--anp-light);
+    border-radius: 8px;
+    padding: 8px 16px;
+    min-width: 150px;
+    flex: 1;
+  }
+  .stat-icon { font-size: 22px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--anp-blue); }
+  .stat-label { font-size: 11px; color: #6b7280; }
+  .stat-card.delay { background: #fef2f2; }
+  .stat-card.delay .stat-value { color: var(--status-delay); }
+  .stat-card.done { background: #f0fdf4; }
+  .stat-card.done .stat-value { color: var(--status-done); }
+  .stat-card.progress { background: #eff6ff; }
+  .stat-card.progress .stat-value { color: var(--status-progress); }
+
+  /* === FILTERS === */
+  .filters {
+    display: flex;
+    gap: 10px;
+    padding: 12px 28px;
+    background: white;
+    border-bottom: 1px solid #dde1ea;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-group { display: flex; align-items: center; gap: 6px; }
+  .filter-group label { font-size: 12px; font-weight: 600; color: #374151; white-space: nowrap; }
+  select, input {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 13px;
+    color: #1f2937;
+    background: #f9fafb;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  select:focus, input:focus { border-color: var(--anp-blue); background: white; }
+  .filter-divider { width: 1px; height: 28px; background: #e5e7eb; margin: 0 4px; }
+  .btn {
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--anp-blue); color: white; }
+  .btn-primary:hover { background: #15306e; box-shadow: 0 2px 8px rgba(26,58,107,0.3); }
+  .btn-export { background: linear-gradient(135deg, #c8a84b, #e0c065); color: #1a1a1a; }
+  .btn-export:hover { box-shadow: 0 2px 8px rgba(200,168,75,0.4); transform: translateY(-1px); }
+  .btn-reset { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+  .btn-reset:hover { background: #e5e7eb; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+
+  /* === TABLE AREA === */
+  .table-area {
+    padding: 16px 28px;
+    overflow-x: auto;
+  }
+  .table-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .table-count { font-size: 12px; color: #6b7280; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    font-size: 13px;
+  }
+  thead tr { background: var(--anp-blue); color: white; }
+  thead th {
+    padding: 11px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  thead th.center { text-align: center; }
+  tbody tr { border-bottom: 1px solid #f0f2f5; transition: background 0.15s; }
+  tbody tr:hover { background: #f8fafd; }
+  tbody tr.status-intarziat { background: #fff8f8; }
+  tbody tr.status-intarziat:hover { background: #fff0f0; }
+  tbody tr.status-finalizat { background: #f9fffe; }
+  td { padding: 9px 12px; vertical-align: middle; }
+  td.center { text-align: center; }
+
+  .obj-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--anp-blue);
+    color: white;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .region-name { font-size: 12px; color: #6b7280; display: block; }
+  .stage-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #e8edf5;
+    color: var(--anp-blue);
+    white-space: nowrap;
+  }
+  .year-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--anp-gold);
+    color: #1a1a1a;
+  }
+
+  /* STATUS SELECT */
+  .status-select {
+    padding: 4px 8px;
+    border-radius: 20px;
+    border: 1.5px solid;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    padding-right: 20px;
+    min-width: 130px;
+  }
+  .status-select.neinceput { border-color: #9ca3af; color: var(--status-none); background-color: var(--status-none-bg); }
+  .status-select.in_curs { border-color: #3b82f6; color: var(--status-progress); background-color: var(--status-progress-bg); }
+  .status-select.finalizat { border-color: #22c55e; color: var(--status-done); background-color: var(--status-done-bg); }
+  .status-select.intarziat { border-color: #ef4444; color: var(--status-delay); background-color: var(--status-delay-bg); }
+
+  /* NOTES INPUT */
+  .note-input {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 12px;
+    color: #374151;
+    background: transparent;
+    min-width: 120px;
+  }
+  .note-input:focus { border-color: var(--anp-blue); background: white; }
+
+  /* IMOBILE cell */
+  .imobile-text {
+    font-size: 12px;
+    color: #4b5563;
+    max-width: 280px;
+    line-height: 1.4;
+  }
+  .imobile-toggle {
+    display: none;
+  }
+  .imobile-short {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .imobile-toggle:checked ~ .imobile-short { -webkit-line-clamp: unset; overflow: visible; }
+  .imobile-expand {
+    font-size: 11px;
+    color: var(--anp-blue);
+    cursor: pointer;
+    text-decoration: underline;
+    display: block;
+    margin-top: 2px;
+    user-select: none;
+  }
+
+  /* RESPONSABIL cell */
+  .resp-text { font-size: 12px; color: #4b5563; }
+  .resp-abbr {
+    font-size: 11px; font-weight: 600; color: var(--anp-blue);
+    background: var(--anp-light); padding: 2px 6px; border-radius: 4px; display: inline-block;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: #9ca3af;
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 11px;
+    color: #9ca3af;
+    border-top: 1px solid #e5e7eb;
+    background: white;
+    margin-top: 16px;
+  }
+
+  /* Modal overlay for export */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--anp-blue); }
+  .modal p { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 28px;
+    justify-content: center;
+    background: white;
+    border-top: 1px solid #e5e7eb;
+  }
+  .page-btn {
+    padding: 5px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+    color: #374151;
+    transition: all 0.15s;
+  }
+  .page-btn:hover { background: var(--anp-light); border-color: var(--anp-blue); }
+  .page-btn.active { background: var(--anp-blue); color: white; border-color: var(--anp-blue); }
+  .page-btn:disabled { opacity: 0.4; cursor: default; }
+  .page-info { font-size: 12px; color: #6b7280; }
+
+  @media (max-width: 768px) {
+    .header-top { padding: 12px 16px; }
+    .stats-bar, .filters, .table-area { padding: 10px 16px; }
+    .stat-card { min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo">🏛️</div>
+    <div class="header-title">
+      <h1>ADMINISTRAȚIA NAȚIONALĂ A PENITENCIARELOR</h1>
+      <h2>Strategia de Dezvoltare a Sistemului Penitenciar 2024–2030</h2>
+      <h3>Plan de Acțiune – Monitorizare implementare măsuri</h3>
+    </div>
+  </div>
+  <div class="header-bottom">
+    <span class="header-subtitle">Aprobat prin Decizia nr. 742/27.12.2023 | Director General: Chestor dr. Dan HALCHIN</span>
+    <span class="header-subtitle" id="live-date"></span>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-card">
+    <span class="stat-icon">📋</span>
+    <div>
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-label">Total măsuri</div>
+    </div>
+  </div>
+  <div class="stat-card progress">
+    <span class="stat-icon">🔄</span>
+    <div>
+      <div class="stat-value" id="stat-progress">0</div>
+      <div class="stat-label">În curs</div>
+    </div>
+  </div>
+  <div class="stat-card done">
+    <span class="stat-icon">✅</span>
+    <div>
+      <div class="stat-value" id="stat-done">0</div>
+      <div class="stat-label">Finalizate</div>
+    </div>
+  </div>
+  <div class="stat-card delay">
+    <span class="stat-icon">⚠️</span>
+    <div>
+      <div class="stat-value" id="stat-delay">0</div>
+      <div class="stat-label">Întârzieri</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-icon">⏳</span>
+    <div>
+      <div class="stat-value" id="stat-pending">0</div>
+      <div class="stat-label">Neîncepute</div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <div class="filter-group">
+    <label>An termen:</label>
+    <select id="filter-year" onchange="applyFilters()">
+      <option value="">Toți anii</option>
+      <option value="2024">2024</option>
+      <option value="2025">2025</option>
+      <option value="2026">2026</option>
+      <option value="2027">2027</option>
+      <option value="2028">2028</option>
+      <option value="2029">2029</option>
+      <option value="2030">2030</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Obiectiv / Regiune:</label>
+    <select id="filter-obj" onchange="applyFilters()">
+      <option value="">Toate obiectivele</option>
+      <option value="1">Ob.1 – Nord-Est</option>
+      <option value="2">Ob.2 – Nord-Vest</option>
+      <option value="3">Ob.3 – Vest</option>
+      <option value="4">Ob.4 – Sud-Vest Oltenia</option>
+      <option value="5">Ob.5 – Sud Muntenia</option>
+      <option value="6">Ob.6 – București-Ilfov</option>
+      <option value="7">Ob.7 – Sud-Est</option>
+      <option value="8">Ob.8 – Centru</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Etapă:</label>
+    <select id="filter-stage" onchange="applyFilters()">
+      <option value="">Toate etapele</option>
+      <option value="1">Etapa 1 – Note conceptuale / Teme proiectare</option>
+      <option value="2">Etapa 2 – DALI/SF</option>
+      <option value="3">Etapa 3 – DTAC/PTh+DDE / Autorizație construire</option>
+      <option value="4">Etapa 4 – Execuție și finalizare lucrări</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Status:</label>
+    <select id="filter-status" onchange="applyFilters()">
+      <option value="">Toate statusurile</option>
+      <option value="neinceput">Neînceput</option>
+      <option value="in_curs">În curs</option>
+      <option value="finalizat">Finalizat</option>
+      <option value="intarziat">Întârziat</option>
+    </select>
+  </div>
+  <div class="filter-divider"></div>
+  <div class="filter-group">
+    <label>Căutare:</label>
+    <input type="text" id="filter-search" placeholder="Imobile, unitate..." oninput="applyFilters()" style="width:160px;">
+  </div>
+  <div class="filter-divider"></div>
+  <button class="btn btn-reset btn-sm" onclick="resetFilters()">↺ Resetează</button>
+  <button class="btn btn-export" onclick="exportPDF()">📄 Export Raport PDF</button>
+</div>
+
+<!-- TABLE -->
+<div class="table-area">
+  <div class="table-header-row">
+    <span class="table-count" id="table-count"></span>
+    <div style="display:flex;gap:8px;align-items:center">
+      <label style="font-size:12px;color:#6b7280;">Rânduri pe pagină:</label>
+      <select style="padding:4px 8px;font-size:12px;" onchange="pageSize=parseInt(this.value);currentPage=1;renderTable()">
+        <option value="20">20</option>
+        <option value="50" selected>50</option>
+        <option value="100">100</option>
+        <option value="9999">Toate</option>
+      </select>
+    </div>
+  </div>
+  <table id="main-table">
+    <thead>
+      <tr>
+        <th style="width:40px;" class="center">#</th>
+        <th style="width:50px;" class="center">Ob.</th>
+        <th style="width:80px;">Etapă</th>
+        <th style="width:60px;" class="center">An</th>
+        <th>Imobile / Obiective</th>
+        <th style="width:160px;">Responsabil</th>
+        <th style="width:145px;" class="center">Status</th>
+        <th style="width:160px;">Note / Observații</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+  <div class="empty-state" id="empty-state" style="display:none">
+    <div class="icon">🔍</div>
+    <p>Nicio măsură nu corespunde filtrelor selectate.</p>
+  </div>
+</div>
+
+<!-- PAGINATION -->
+<div class="pagination" id="pagination"></div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Administrația Națională a Penitenciarelor &nbsp;|&nbsp; Strategia de Dezvoltare a Sistemului Penitenciar 2024–2030 &nbsp;|&nbsp; Aprobat prin Decizia nr. 742/27.12.2023
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <h3>📄 Generare Raport PDF</h3>
+    <p>Se generează raportul de status cu antet ANP și secțiunea de întârzieri. Vă rugăm așteptați...</p>
+    <div class="modal-actions">
+      <button class="btn btn-reset" onclick="document.getElementById('modal-overlay').classList.remove('show')">Anulare</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA – Planul de acțiune 2024-2030
+// ============================================================
+const STAGE_NAMES = {
+  1: 'Etapa 1 – Notă conceptuală / Temă proiectare',
+  2: 'Etapa 2 – Documentație tehnică DALI/SF',
+  3: 'Etapa 3 – DTAC/DTOE/PTh+DDE + Autorizație construire',
+  4: 'Etapa 4 – Execuție și finalizare lucrări'
+};
+
+const RESP_STD = 'Ordonatorii terțiari de credite din sistemul penitenciar care au în administrare imobilele';
+const RESP_ANP = 'Administrația Națională a Penitenciarelor';
+
+const OBIECTIVE = [
+  {
+    id: 1, regiune: 'Nord-Est', budget: '253.513,28 mii lei',
+    unitati: ['Penitenciar Bacău', 'Penitenciar Botoșani', 'Penitenciar Iași', 'Penitenciar Vaslui', 'Penitenciar Spital Târgu Ocna', 'SNPAP Târgu Ocna'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'Pen. Bacău – Pavilion detenție S3-Dormitor PPL GAZ; Pen. Iași – Pavilion detenție corp D; SNPAP Târgu Ocna – Pavilion infirmerie, Secție detinere, Arhivă; Pen. Spital Târgu Ocna – Pavilion C spital' },
+        { year: 2025, imobile: 'Pen. Bacău – Pavilion detenție; Pen. Botoșani – Pavilion detenție A; Pen. Iași – Pavilion detenție corp B; Pen. Vaslui – Pavilion detinere' },
+        { year: 2026, imobile: 'Pen. Bacău – Pavilion detenție S1+S2; Pen. Botoșani – Pavilion detenție B' },
+        { year: 2027, imobile: 'Pen. Bacău – Pavilion infirmerie' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'Pen. Bacău – Pavilion detenție S3; Pen. Iași – Pavilion detenție corp D; SNPAP Târgu Ocna – Pavilion infirmerie, Secție detinere, Arhivă; Pen. Spital Târgu Ocna – Pavilion C spital' },
+        { year: 2026, imobile: 'Pen. Bacău – Pavilion detenție; Pen. Botoșani – Pavilion detenție A; Pen. Iași – Pavilion detenție corp B; Pen. Vaslui – Pavilion detinere' },
+        { year: 2027, imobile: 'Pen. Bacău – Pavilion detenție S1+S2; Pen. Botoșani – Pavilion detenție B' },
+        { year: 2028, imobile: 'Pen. Bacău – Pavilion infirmerie' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'Pen. Bacău – Pavilion detenție S3; Pen. Iași – Pavilion detenție corp D; SNPAP Târgu Ocna – Pavilion infirmerie, Secție detinere, Arhivă; Pen. Spital Târgu Ocna – Pavilion C spital' },
+        { year: 2027, imobile: 'Pen. Bacău – Pavilion detenție; Pen. Botoșani – Pavilion detenție A; Pen. Iași – Pavilion detenție corp B; Pen. Vaslui – Pavilion detinere' },
+        { year: 2028, imobile: 'Pen. Bacău – Pavilion detenție S1+S2; Pen. Botoșani – Pavilion detenție B' },
+        { year: 2029, imobile: 'Pen. Bacău – Pavilion infirmerie' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'Pen. Bacău – Pavilion detenție S3; Pen. Iași – Pavilion detenție corp D; SNPAP Târgu Ocna – Pavilion infirmerie, Secție detinere, Arhivă; Pen. Spital Târgu Ocna – Pavilion C spital' },
+        { year: 2028, imobile: 'Pen. Bacău – Pavilion detenție; Pen. Botoșani – Pavilion detenție A; Pen. Iași – Pavilion detenție corp B; Pen. Vaslui – Pavilion detinere' },
+        { year: 2029, imobile: 'Pen. Bacău – Pavilion detenție S1+S2; Pen. Botoșani – Pavilion detenție B' },
+        { year: 2030, imobile: 'Pen. Bacău – Pavilion infirmerie' }
+      ]}
+    ]
+  },
+  {
+    id: 2, regiune: 'Nord-Vest', budget: 'Buget de stat + fonduri externe',
+    unitati: ['Penitenciar Baia Mare', 'Penitenciar Bistrița', 'Penitenciar Gherla', 'Penitenciar Oradea', 'Penitenciar Satu Mare', 'Penitenciar Spital Dej'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'Pen. Baia Mare – Pavilion detenție; Pen. Gherla – Pavilion detenție A; Pen. Oradea – Pavilion detenție + Infirmerie; Pen. Satu Mare – Corp detenție' },
+        { year: 2025, imobile: 'Pen. Bistrița – Pavilion detenție; Pen. Gherla – Pavilion detenție B; Pen. Oradea – Pavilion detenție II; Pen. Spital Dej – Corp spital' },
+        { year: 2026, imobile: 'Pen. Baia Mare – Corp administrativ; Pen. Gherla – Pavilion detenție C; Pen. Satu Mare – Corp administrativ' },
+        { year: 2027, imobile: 'Pen. Bistrița – Pavilion administrativ; Pen. Gherla – Pavilion detenție D' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'Pen. Baia Mare – Pavilion detenție; Pen. Gherla – Pavilion detenție A; Pen. Oradea – Pavilion detenție + Infirmerie; Pen. Satu Mare – Corp detenție' },
+        { year: 2026, imobile: 'Pen. Bistrița – Pavilion detenție; Pen. Gherla – Pavilion detenție B; Pen. Oradea – Pavilion detenție II; Pen. Spital Dej – Corp spital' },
+        { year: 2027, imobile: 'Pen. Baia Mare – Corp administrativ; Pen. Gherla – Pavilion detenție C; Pen. Satu Mare – Corp administrativ' },
+        { year: 2028, imobile: 'Pen. Bistrița – Pavilion administrativ; Pen. Gherla – Pavilion detenție D' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'Pen. Baia Mare – Pavilion detenție; Pen. Gherla – Pavilion detenție A; Pen. Oradea – Pavilion detenție + Infirmerie; Pen. Satu Mare – Corp detenție' },
+        { year: 2027, imobile: 'Pen. Bistrița – Pavilion detenție; Pen. Gherla – Pavilion detenție B; Pen. Oradea – Pavilion detenție II; Pen. Spital Dej – Corp spital' },
+        { year: 2028, imobile: 'Pen. Baia Mare – Corp administrativ; Pen. Gherla – Pavilion detenție C; Pen. Satu Mare – Corp administrativ' },
+        { year: 2029, imobile: 'Pen. Bistrița – Pavilion administrativ; Pen. Gherla – Pavilion detenție D' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'Pen. Baia Mare – Pavilion detenție; Pen. Gherla – Pavilion detenție A; Pen. Oradea – Pavilion detenție + Infirmerie; Pen. Satu Mare – Corp detenție' },
+        { year: 2028, imobile: 'Pen. Bistrița – Pavilion detenție; Pen. Gherla – Pavilion detenție B; Pen. Oradea – Pavilion detenție II; Pen. Spital Dej – Corp spital' },
+        { year: 2029, imobile: 'Pen. Baia Mare – Corp administrativ; Pen. Gherla – Pavilion detenție C; Pen. Satu Mare – Corp administrativ' },
+        { year: 2030, imobile: 'Pen. Bistrița – Pavilion administrativ; Pen. Gherla – Pavilion detenție D' }
+      ]}
+    ]
+  },
+  {
+    id: 3, regiune: 'Vest', budget: 'Buget de stat + fonduri externe',
+    unitati: ['Penitenciar Timișoara', 'CE Buziaș'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'Pen. Timișoara – Pavilion detenție A; CE Buziaș – Corp cazare' },
+        { year: 2025, imobile: 'Pen. Timișoara – Pavilion detenție B; CE Buziaș – Corp administrativ' },
+        { year: 2026, imobile: 'Pen. Timișoara – Pavilion detenție C + Infirmerie' },
+        { year: 2027, imobile: 'Pen. Timișoara – Pavilion detenție D; CE Buziaș – Ateliere producție' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'Pen. Timișoara – Pavilion detenție A; CE Buziaș – Corp cazare' },
+        { year: 2026, imobile: 'Pen. Timișoara – Pavilion detenție B; CE Buziaș – Corp administrativ' },
+        { year: 2027, imobile: 'Pen. Timișoara – Pavilion detenție C + Infirmerie' },
+        { year: 2028, imobile: 'Pen. Timișoara – Pavilion detenție D; CE Buziaș – Ateliere producție' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'Pen. Timișoara – Pavilion detenție A; CE Buziaș – Corp cazare' },
+        { year: 2027, imobile: 'Pen. Timișoara – Pavilion detenție B; CE Buziaș – Corp administrativ' },
+        { year: 2028, imobile: 'Pen. Timișoara – Pavilion detenție C + Infirmerie' },
+        { year: 2029, imobile: 'Pen. Timișoara – Pavilion detenție D; CE Buziaș – Ateliere producție' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'Pen. Timișoara – Pavilion detenție A; CE Buziaș – Corp cazare' },
+        { year: 2028, imobile: 'Pen. Timișoara – Pavilion detenție B; CE Buziaș – Corp administrativ' },
+        { year: 2029, imobile: 'Pen. Timișoara – Pavilion detenție C + Infirmerie' },
+        { year: 2030, imobile: 'Pen. Timișoara – Pavilion detenție D; CE Buziaș – Ateliere producție' }
+      ]}
+    ]
+  },
+  {
+    id: 4, regiune: 'Sud-Vest Oltenia', budget: 'Buget de stat + fonduri externe',
+    unitati: ['CD Craiova', 'Penitenciar Craiova', 'Penitenciar Craiova Pelendava', 'Penitenciar Drobeta Turnu Severin', 'Penitenciar Târgu Jiu'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'CD Craiova – Pavilion detenție A+B; Pen. Craiova – Corp detenție; Pen. Craiova Pelendava – Pavilion detenție I; Pen. Drobeta T.S. – Corp detenție A; Pen. Târgu Jiu – Pavilion detenție' },
+        { year: 2025, imobile: 'CD Craiova – Pavilion administrativ; Pen. Craiova – Corp II; Pen. Craiova Pelendava – Pavilion detenție II; Pen. Drobeta T.S. – Corp detenție B; Pen. Târgu Jiu – Corp administrativ' },
+        { year: 2026, imobile: 'Pen. Craiova – Corp III + Infirmerie; Pen. Craiova Pelendava – Corp administrativ; Pen. Drobeta T.S. – Corp detenție C' },
+        { year: 2027, imobile: 'CD Craiova – Ateliere; Pen. Craiova – Corp IV; Pen. Târgu Jiu – Ateliere producție + Bloc alimentar' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'CD Craiova – Pavilion detenție A+B; Pen. Craiova – Corp detenție; Pen. Craiova Pelendava – Pavilion detenție I; Pen. Drobeta T.S. – Corp detenție A; Pen. Târgu Jiu – Pavilion detenție' },
+        { year: 2026, imobile: 'CD Craiova – Pavilion administrativ; Pen. Craiova – Corp II; Pen. Craiova Pelendava – Pavilion detenție II; Pen. Drobeta T.S. – Corp detenție B; Pen. Târgu Jiu – Corp administrativ' },
+        { year: 2027, imobile: 'Pen. Craiova – Corp III + Infirmerie; Pen. Craiova Pelendava – Corp administrativ; Pen. Drobeta T.S. – Corp detenție C' },
+        { year: 2028, imobile: 'CD Craiova – Ateliere; Pen. Craiova – Corp IV; Pen. Târgu Jiu – Ateliere producție + Bloc alimentar' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'CD Craiova – Pavilion detenție A+B; Pen. Craiova – Corp detenție; Pen. Craiova Pelendava – Pavilion detenție I; Pen. Drobeta T.S. – Corp detenție A; Pen. Târgu Jiu – Pavilion detenție' },
+        { year: 2027, imobile: 'CD Craiova – Pavilion administrativ; Pen. Craiova – Corp II; Pen. Craiova Pelendava – Pavilion detenție II; Pen. Drobeta T.S. – Corp detenție B; Pen. Târgu Jiu – Corp administrativ' },
+        { year: 2028, imobile: 'Pen. Craiova – Corp III + Infirmerie; Pen. Craiova Pelendava – Corp administrativ; Pen. Drobeta T.S. – Corp detenție C' },
+        { year: 2029, imobile: 'CD Craiova – Ateliere; Pen. Craiova – Corp IV; Pen. Târgu Jiu – Ateliere producție + Bloc alimentar' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'CD Craiova – Pavilion detenție A+B; Pen. Craiova – Corp detenție; Pen. Craiova Pelendava – Pavilion detenție I; Pen. Drobeta T.S. – Corp detenție A; Pen. Târgu Jiu – Pavilion detenție' },
+        { year: 2028, imobile: 'CD Craiova – Pavilion administrativ; Pen. Craiova – Corp II; Pen. Craiova Pelendava – Pavilion detenție II; Pen. Drobeta T.S. – Corp detenție B; Pen. Târgu Jiu – Corp administrativ' },
+        { year: 2029, imobile: 'Pen. Craiova – Corp III + Infirmerie; Pen. Craiova Pelendava – Corp administrativ; Pen. Drobeta T.S. – Corp detenție C' },
+        { year: 2030, imobile: 'CD Craiova – Ateliere; Pen. Craiova – Corp IV; Pen. Târgu Jiu – Ateliere producție + Bloc alimentar' }
+      ]}
+    ]
+  },
+  {
+    id: 5, regiune: 'Sud Muntenia', budget: 'Buget de stat + fonduri externe',
+    unitati: ['Penitenciar Găești', 'Penitenciar Giurgiu', 'Penitenciar Mioveni', 'Penitenciar Ploiești', 'Penitenciar Ploiești Târgsorul Nou', 'Penitenciar Spital Mioveni'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'Pen. Găești – Pavilion detenție A; Pen. Giurgiu – Corp detenție; Pen. Mioveni – Pavilion detenție I; Pen. Ploiești – Corp principal; Pen. Spital Mioveni – Corp A spital' },
+        { year: 2025, imobile: 'Pen. Găești – Pavilion detenție B; Pen. Ploiești Târgsorul Nou – Pavilion detenție; Pen. Mioveni – Pavilion detenție II; Pen. Giurgiu – Corp administrativ' },
+        { year: 2026, imobile: 'Pen. Găești – Corp administrativ; Pen. Ploiești – Corp II; Pen. Mioveni – Corp III' },
+        { year: 2027, imobile: 'Pen. Ploiești – Corp III + Infirmerie; Pen. Ploiești Târgsorul Nou – Corp administrativ' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'Pen. Găești – Pavilion detenție A; Pen. Giurgiu – Corp detenție; Pen. Mioveni – Pavilion detenție I; Pen. Ploiești – Corp principal; Pen. Spital Mioveni – Corp A spital' },
+        { year: 2026, imobile: 'Pen. Găești – Pavilion detenție B; Pen. Ploiești Târgsorul Nou – Pavilion detenție; Pen. Mioveni – Pavilion detenție II; Pen. Giurgiu – Corp administrativ' },
+        { year: 2027, imobile: 'Pen. Găești – Corp administrativ; Pen. Ploiești – Corp II; Pen. Mioveni – Corp III' },
+        { year: 2028, imobile: 'Pen. Ploiești – Corp III + Infirmerie; Pen. Ploiești Târgsorul Nou – Corp administrativ' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'Pen. Găești – Pavilion detenție A; Pen. Giurgiu – Corp detenție; Pen. Mioveni – Pavilion detenție I; Pen. Ploiești – Corp principal; Pen. Spital Mioveni – Corp A spital' },
+        { year: 2027, imobile: 'Pen. Găești – Pavilion detenție B; Pen. Ploiești Târgsorul Nou – Pavilion detenție; Pen. Mioveni – Pavilion detenție II; Pen. Giurgiu – Corp administrativ' },
+        { year: 2028, imobile: 'Pen. Găești – Corp administrativ; Pen. Ploiești – Corp II; Pen. Mioveni – Corp III' },
+        { year: 2029, imobile: 'Pen. Ploiești – Corp III + Infirmerie; Pen. Ploiești Târgsorul Nou – Corp administrativ' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'Pen. Găești – Pavilion detenție A; Pen. Giurgiu – Corp detenție; Pen. Mioveni – Pavilion detenție I; Pen. Ploiești – Corp principal; Pen. Spital Mioveni – Corp A spital' },
+        { year: 2028, imobile: 'Pen. Găești – Pavilion detenție B; Pen. Ploiești Târgsorul Nou – Pavilion detenție; Pen. Mioveni – Pavilion detenție II; Pen. Giurgiu – Corp administrativ' },
+        { year: 2029, imobile: 'Pen. Găești – Corp administrativ; Pen. Ploiești – Corp II; Pen. Mioveni – Corp III' },
+        { year: 2030, imobile: 'Pen. Ploiești – Corp III + Infirmerie; Pen. Ploiești Târgsorul Nou – Corp administrativ' }
+      ]}
+    ]
+  },
+  {
+    id: 6, regiune: 'București-Ilfov', budget: '301.246,50 mii lei',
+    unitati: ['Penitenciar București Rahova', 'Penitenciar București Jilava', 'Penitenciar Spital București Rahova', 'Penitenciar Spital București Jilava'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'Pen. București Rahova – Pavilion A1, A2 – Dormitor și ateliere, Dormitor detenție + sală mese; Pen. București Jilava – Clădire Punct primire deținuți' },
+        { year: 2025, imobile: 'Pen. București Rahova – Pavilion detenție B1, B2, C1, B; Pen. București Jilava – Bloc detenție tronson 1; Pen. Spital București Jilava – Corp A; Pen. Spital București Rahova – Clădire (spital chirurgie)' },
+        { year: 2026, imobile: 'Pen. București Rahova – Pavilion detenție A3, A4; Pen. București Jilava – Bloc detenție tronson 2' },
+        { year: 2027, imobile: 'Pen. București Rahova – Pavilion detenție B3, B4, C2, Atelier producție; Pen. București Jilava – Clădire popotă cadre' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'Pen. București Rahova – Pavilion A1, A2 – Dormitor și ateliere, Dormitor detenție + sală mese; Pen. București Jilava – Clădire Punct primire deținuți' },
+        { year: 2026, imobile: 'Pen. București Rahova – Pavilion detenție B1, B2, C1, B; Pen. București Jilava – Bloc detenție tronson 1; Pen. Spital București Jilava – Corp A; Pen. Spital București Rahova – Clădire (spital chirurgie)' },
+        { year: 2027, imobile: 'Pen. București Rahova – Pavilion detenție A3, A4; Pen. București Jilava – Bloc detenție tronson 2' },
+        { year: 2028, imobile: 'Pen. București Rahova – Pavilion detenție B3, B4, C2, Atelier producție; Pen. București Jilava – Clădire popotă cadre' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'Pen. București Rahova – Pavilion A1, A2 – Dormitor și ateliere, Dormitor detenție + sală mese; Pen. București Jilava – Clădire Punct primire deținuți' },
+        { year: 2027, imobile: 'Pen. București Rahova – Pavilion detenție B1, B2, C1, B; Pen. București Jilava – Bloc detenție tronson 1; Pen. Spital București Jilava – Corp A; Pen. Spital București Rahova – Clădire (spital chirurgie)' },
+        { year: 2028, imobile: 'Pen. București Rahova – Pavilion detenție A3, A4; Pen. București Jilava – Bloc detenție tronson 2' },
+        { year: 2029, imobile: 'Pen. București Rahova – Pavilion detenție B3, B4, C2, Atelier producție; Pen. București Jilava – Clădire popotă cadre' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'Pen. București Rahova – Pavilion A1, A2 – Dormitor și ateliere, Dormitor detenție + sală mese; Pen. București Jilava – Clădire Punct primire deținuți' },
+        { year: 2028, imobile: 'Pen. București Rahova – Pavilion detenție B1, B2, C1, B; Pen. București Jilava – Bloc detenție tronson 1; Pen. Spital București Jilava – Corp A; Pen. Spital București Rahova – Clădire (spital chirurgie)' },
+        { year: 2029, imobile: 'Pen. București Rahova – Pavilion detenție A3, A4; Pen. București Jilava – Bloc detenție tronson 2' },
+        { year: 2030, imobile: 'Pen. București Rahova – Pavilion detenție B3, B4, C2, Atelier producție; Pen. București Jilava – Clădire popotă cadre' }
+      ]}
+    ]
+  },
+  {
+    id: 7, regiune: 'Sud-Est', budget: '332.781,75 mii lei',
+    unitati: ['Penitenciar Brăila', 'CD Brăila Tichilești', 'Penitenciar Focșani', 'Penitenciar Galați', 'Penitenciar Constanța Poarta Albă', 'Penitenciar Spital Constanța Poarta Albă', 'Penitenciar Slobozia', 'Penitenciar Tulcea'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'CD Tichilești – Spații cazare deținuți-Baracă dormitor și magazii (GAZ); Pen. Constanța Poarta Albă – Dormitor condamnați secția I și II, Cabinet medical; Pen. Slobozia – Pavilion detenție; Pen. Tulcea – Pavilion detenție' },
+        { year: 2025, imobile: 'Pen. Brăila – Pavilion detenție; CD Tichilești – Pavilion autogospodărire; Pen. Focșani – Pavilion detenție; Pen. Galați – Pavilion detenție H; Pen. Constanța PA – Secția I Pavilion I, Dormitor condamnați secția III și V; Pen. Slobozia – Bloc alimentar și spălătorie; Pen. Tulcea – Pavilion detenție secție exterioară Chilia Veche; Pen. Spital Constanța PA – Pavilion nr.1' },
+        { year: 2026, imobile: 'CD Tichilești – Ateliere producție; Pen. Galați – Corp G detenție; Pen. Constanța PA – Secția II Pavilion I, Dormitor condamnați secția VI și VII; Pen. Slobozia – Spații cazare post 1; Pen. Tulcea – Corp administrativ GAZ; Pen. Spital Constanța PA – Pavilion nr.2' },
+        { year: 2027, imobile: 'Pen. Brăila – Clădire administrativă; Pen. Constanța PA – Secția VI, Dormitor condamnați secția VIII, Spălătorie+Secția IX; Pen. Slobozia – Magazie popotă' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'CD Tichilești – Spații cazare deținuți (GAZ); Pen. Constanța PA – Dormitor condamnați secția I și II, Cabinet medical; Pen. Slobozia – Pavilion detenție; Pen. Tulcea – Pavilion detenție' },
+        { year: 2026, imobile: 'Pen. Brăila – Pavilion detenție; CD Tichilești – Pavilion autogospodărire; Pen. Focșani – Pavilion detenție; Pen. Galați – Pavilion detenție H; Pen. Constanța PA – Secția I, Dormitor secțiile III și V; Pen. Slobozia – Bloc alimentar și spălătorie; Pen. Tulcea – Pavilion detenție Chilia Veche; Pen. Spital Constanța PA – Pavilion nr.1' },
+        { year: 2027, imobile: 'CD Tichilești – Ateliere producție; Pen. Galați – Corp G; Pen. Constanța PA – Secția II, Dormitor secțiile VI și VII; Pen. Slobozia – Spații cazare post 1; Pen. Tulcea – Corp administrativ GAZ; Pen. Spital Constanța PA – Pavilion nr.2' },
+        { year: 2028, imobile: 'Pen. Brăila – Clădire administrativă; Pen. Constanța PA – Secția VI, Dormitor secția VIII, Spălătorie+Secția IX; Pen. Slobozia – Magazie popotă' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'CD Tichilești – Spații cazare deținuți (GAZ); Pen. Constanța PA – Dormitor condamnați secțiile I și II, Cabinet medical; Pen. Slobozia – Pavilion detenție; Pen. Tulcea – Pavilion detenție' },
+        { year: 2027, imobile: 'Pen. Brăila – Pavilion detenție; CD Tichilești – Pavilion autogospodărire; Pen. Focșani – Pavilion detenție; Pen. Galați – Pavilion detenție H; Pen. Constanța PA – Secțiile III și V; Pen. Slobozia – Bloc alimentar și spălătorie; Pen. Tulcea – Pavilion Chilia Veche; Pen. Spital Constanța PA – Pavilion nr.1' },
+        { year: 2028, imobile: 'CD Tichilești – Ateliere; Pen. Galați – Corp G; Pen. Constanța PA – Secțiile VI și VII; Pen. Slobozia – Spații cazare post 1; Pen. Tulcea – Corp administrativ GAZ; Pen. Spital Constanța PA – Pavilion nr.2' },
+        { year: 2029, imobile: 'Pen. Brăila – Clădire administrativă; Pen. Constanța PA – Secția VIII, Spălătorie+Secția IX; Pen. Slobozia – Magazie popotă' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'CD Tichilești – Spații cazare (GAZ); Pen. Constanța PA – Dormitor secțiile I și II, Cabinet medical; Pen. Slobozia – Pavilion detenție; Pen. Tulcea – Pavilion detenție' },
+        { year: 2028, imobile: 'Pen. Brăila – Pavilion detenție; CD Tichilești – Pavilion autogospodărire; Pen. Focșani – Pavilion detenție; Pen. Galați – Pavilion detenție H; Pen. Constanța PA – Secțiile III și V; Pen. Slobozia – Bloc alimentar și spălătorie; Pen. Tulcea – Pavilion Chilia Veche; Pen. Spital Constanța PA – Pavilion nr.1' },
+        { year: 2029, imobile: 'CD Tichilești – Ateliere; Pen. Galați – Corp G; Pen. Constanța PA – Secțiile VI și VII; Pen. Slobozia – Spații cazare post 1; Pen. Tulcea – Corp administrativ GAZ; Pen. Spital Constanța PA – Pavilion nr.2' },
+        { year: 2030, imobile: 'Pen. Brăila – Clădire administrativă; Pen. Constanța PA – Secția VIII, Spălătorie+Secția IX; Pen. Slobozia – Magazie popotă' }
+      ]}
+    ]
+  },
+  {
+    id: 8, regiune: 'Centru', budget: '171.556,73 mii lei',
+    unitati: ['Penitenciar Aiud', 'Penitenciar Codlea', 'Penitenciar Miercurea Ciuc', 'Penitenciar Târgu Mureș'],
+    etape: [
+      { etapa: 1, termene: [
+        { year: 2024, imobile: 'Pen. Aiud – Secțiile V-VI, Magazie ETG; Pen. Codlea – Pavilion detenție + Infirmerie + Cabinete medicale; Pen. Miercurea Ciuc – Detenție 1 + Centrală termică + Bucătărie' },
+        { year: 2025, imobile: 'Pen. Aiud – Celular secțiile I-IV; Pen. Miercurea Ciuc – Detenție 2; Pen. Târgu Mureș – Pavilion detenție' },
+        { year: 2026, imobile: 'Pen. Aiud – Școală, Cabinet stomatologic Secția IX; Pen. Codlea – Clădire administrativă + Dormitoare PPL; Pen. Miercurea Ciuc – Detenție 3 + Ateliere; Pen. Târgu Mureș – Pavilion detenție GAZ' },
+        { year: 2027, imobile: 'Pen. Codlea – Gospodărie anexă; Pen. Miercurea Ciuc – Grajd vite + Spații detenție' }
+      ]},
+      { etapa: 2, termene: [
+        { year: 2025, imobile: 'Pen. Aiud – Secțiile V-VI, Magazie ETG; Pen. Codlea – Pavilion detenție + Infirmerie + Cabinete medicale; Pen. Miercurea Ciuc – Detenție 1 + Centrală termică + Bucătărie' },
+        { year: 2026, imobile: 'Pen. Aiud – Celular secțiile I-IV; Pen. Miercurea Ciuc – Detenție 2; Pen. Târgu Mureș – Pavilion detenție' },
+        { year: 2027, imobile: 'Pen. Aiud – Școală, Cabinet stomatologic Secția IX; Pen. Codlea – Clădire administrativă + Dormitoare PPL; Pen. Miercurea Ciuc – Detenție 3 + Ateliere; Pen. Târgu Mureș – Pavilion detenție GAZ' },
+        { year: 2028, imobile: 'Pen. Codlea – Gospodărie anexă; Pen. Miercurea Ciuc – Grajd vite + Spații detenție' }
+      ]},
+      { etapa: 3, termene: [
+        { year: 2026, imobile: 'Pen. Aiud – Secțiile V-VI, Magazie ETG; Pen. Codlea – Pavilion detenție + Infirmerie + Cabinete medicale; Pen. Miercurea Ciuc – Detenție 1 + Centrală termică + Bucătărie' },
+        { year: 2027, imobile: 'Pen. Aiud – Celular secțiile I-IV; Pen. Miercurea Ciuc – Detenție 2; Pen. Târgu Mureș – Pavilion detenție' },
+        { year: 2028, imobile: 'Pen. Aiud – Școală, Cabinet stomatologic Secția IX; Pen. Codlea – Clădire administrativă + Dormitoare PPL; Pen. Miercurea Ciuc – Detenție 3 + Ateliere; Pen. Târgu Mureș – Pavilion detenție GAZ' },
+        { year: 2029, imobile: 'Pen. Codlea – Gospodărie anexă; Pen. Miercurea Ciuc – Grajd vite + Spații detenție' }
+      ]},
+      { etapa: 4, termene: [
+        { year: 2027, imobile: 'Pen. Aiud – Secțiile V-VI, Magazie ETG; Pen. Codlea – Pavilion detenție + Infirmerie + Cabinete medicale; Pen. Miercurea Ciuc – Detenție 1 + Centrală termică + Bucătărie' },
+        { year: 2028, imobile: 'Pen. Aiud – Celular secțiile I-IV; Pen. Miercurea Ciuc – Detenție 2; Pen. Târgu Mureș – Pavilion detenție' },
+        { year: 2029, imobile: 'Pen. Aiud – Școală, Cabinet stomatologic Secția IX; Pen. Codlea – Clădire administrativă + Dormitoare PPL; Pen. Miercurea Ciuc – Detenție 3 + Ateliere; Pen. Târgu Mureș – Pavilion detenție GAZ' },
+        { year: 2030, imobile: 'Pen. Codlea – Gospodărie anexă; Pen. Miercurea Ciuc – Grajd vite + Spații detenție' }
+      ]}
+    ]
+  }
+];
+
+// Build flat measures array
+let allMeasures = [];
+let idCounter = 1;
+OBIECTIVE.forEach(obj => {
+  obj.etape.forEach(etapaObj => {
+    etapaObj.termene.forEach(t => {
+      allMeasures.push({
+        id: idCounter++,
+        obiectiv: obj.id,
+        regiune: obj.regiune,
+        unitati: obj.unitati,
+        budget: obj.budget,
+        etapa: etapaObj.etapa,
+        etapa_name: STAGE_NAMES[etapaObj.etapa],
+        year: t.year,
+        imobile: t.imobile,
+        responsabil: RESP_STD,
+        status: 'neinceput',
+        note: ''
+      });
+    });
+  });
+});
+
+// State
+let filteredMeasures = [...allMeasures];
+let currentPage = 1;
+let pageSize = 50;
+
+// ============================================================
+//  INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('live-date').textContent =
+    'Data: ' + new Date().toLocaleDateString('ro-RO', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  applyFilters();
+});
+
+// ============================================================
+//  FILTERS
+// ============================================================
+function applyFilters() {
+  const year = document.getElementById('filter-year').value;
+  const obj = document.getElementById('filter-obj').value;
+  const stage = document.getElementById('filter-stage').value;
+  const status = document.getElementById('filter-status').value;
+  const search = document.getElementById('filter-search').value.toLowerCase().trim();
+
+  filteredMeasures = allMeasures.filter(m => {
+    if (year && m.year !== parseInt(year)) return false;
+    if (obj && m.obiectiv !== parseInt(obj)) return false;
+    if (stage && m.etapa !== parseInt(stage)) return false;
+    if (status && m.status !== status) return false;
+    if (search && !m.imobile.toLowerCase().includes(search) && !m.regiune.toLowerCase().includes(search) && !m.note.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  currentPage = 1;
+  updateStats();
+  renderTable();
+}
+
+function resetFilters() {
+  document.getElementById('filter-year').value = '';
+  document.getElementById('filter-obj').value = '';
+  document.getElementById('filter-stage').value = '';
+  document.getElementById('filter-status').value = '';
+  document.getElementById('filter-search').value = '';
+  applyFilters();
+}
+
+// ============================================================
+//  STATS (always computed on ALL measures)
+// ============================================================
+function updateStats() {
+  const total = allMeasures.length;
+  const inProgress = allMeasures.filter(m => m.status === 'in_curs').length;
+  const done = allMeasures.filter(m => m.status === 'finalizat').length;
+  const delay = allMeasures.filter(m => m.status === 'intarziat').length;
+  const pending = allMeasures.filter(m => m.status === 'neinceput').length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-progress').textContent = inProgress;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-delay').textContent = delay;
+  document.getElementById('stat-pending').textContent = pending;
+}
+
+// ============================================================
+//  TABLE RENDER
+// ============================================================
+function renderTable() {
+  const tbody = document.getElementById('table-body');
+  const emptyState = document.getElementById('empty-state');
+  const count = document.getElementById('table-count');
+  const tableEl = document.getElementById('main-table');
+
+  const total = filteredMeasures.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+
+  const start = (currentPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, total);
+  const pageItems = filteredMeasures.slice(start, end);
+
+  count.textContent = `Afișare ${start+1}–${end} din ${total} măsuri`;
+
+  if (total === 0) {
+    tableEl.style.display = 'none';
+    emptyState.style.display = 'block';
+    renderPagination(0, 0);
+    return;
+  }
+  tableEl.style.display = '';
+  emptyState.style.display = 'none';
+
+  tbody.innerHTML = '';
+  pageItems.forEach((m, idx) => {
+    const tr = document.createElement('tr');
+    tr.className = m.status === 'intarziat' ? 'status-intarziat' : m.status === 'finalizat' ? 'status-finalizat' : '';
+
+    const abbr = `<span class="resp-abbr">Ord. terțiari de credite</span>`;
+
+    tr.innerHTML = `
+      <td class="center" style="color:#9ca3af;font-size:12px;">${start + idx + 1}</td>
+      <td class="center">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <span class="obj-badge">${m.obiectiv}</span>
+          <span style="font-size:10px;color:#6b7280;white-space:nowrap;">${m.regiune}</span>
+        </div>
+      </td>
+      <td><span class="stage-badge">Etapa ${m.etapa}</span><div style="font-size:10px;color:#6b7280;margin-top:3px;max-width:120px;line-height:1.3;">${getStageShort(m.etapa)}</div></td>
+      <td class="center"><span class="year-badge">${m.year}</span></td>
+      <td>
+        <label style="cursor:pointer;display:block;">
+          <input type="checkbox" class="imobile-toggle" id="tog${m.id}" style="display:none">
+          <div class="imobile-text imobile-short" id="im${m.id}">${m.imobile}</div>
+          <span class="imobile-expand" onclick="toggleImobile(${m.id})" id="exp${m.id}">▼ extinde</span>
+        </label>
+      </td>
+      <td>${abbr}</td>
+      <td class="center">
+        <select class="status-select ${m.status}" onchange="changeStatus(${m.id}, this)">
+          <option value="neinceput" ${m.status==='neinceput'?'selected':''}>⬜ Neînceput</option>
+          <option value="in_curs" ${m.status==='in_curs'?'selected':''}>🔄 În curs</option>
+          <option value="finalizat" ${m.status==='finalizat'?'selected':''}>✅ Finalizat</option>
+          <option value="intarziat" ${m.status==='intarziat'?'selected':''}>⚠️ Întârziat</option>
+        </select>
+      </td>
+      <td>
+        <input class="note-input" type="text" placeholder="Adaugă notă..." value="${m.note}"
+          onchange="changeNote(${m.id}, this.value)" oninput="changeNote(${m.id}, this.value)">
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  renderPagination(totalPages, total);
+}
+
+function getStageShort(etapa) {
+  const shorts = {
+    1: 'Notă conc. / Temă proiect.',
+    2: 'DALI / SF',
+    3: 'DTAC / PTh+DDE',
+    4: 'Execuție lucrări'
+  };
+  return shorts[etapa] || '';
+}
+
+function toggleImobile(id) {
+  const el = document.getElementById(`im${id}`);
+  const exp = document.getElementById(`exp${id}`);
+  if (el.style.webkitLineClamp === 'unset' || el.style.overflow === 'visible') {
+    el.style.webkitLineClamp = '2';
+    el.style.overflow = 'hidden';
+    exp.textContent = '▼ extinde';
+  } else {
+    el.style.webkitLineClamp = 'unset';
+    el.style.overflow = 'visible';
+    exp.textContent = '▲ restrânge';
+  }
+}
+
+function changeStatus(id, selectEl) {
+  const m = allMeasures.find(x => x.id === id);
+  if (m) {
+    m.status = selectEl.value;
+    selectEl.className = 'status-select ' + selectEl.value;
+    const tr = selectEl.closest('tr');
+    tr.className = m.status === 'intarziat' ? 'status-intarziat' : m.status === 'finalizat' ? 'status-finalizat' : '';
+    updateStats();
+  }
+}
+
+function changeNote(id, val) {
+  const m = allMeasures.find(x => x.id === id);
+  if (m) m.note = val;
+}
+
+// ============================================================
+//  PAGINATION
+// ============================================================
+function renderPagination(totalPages, total) {
+  const pag = document.getElementById('pagination');
+  if (totalPages <= 1) { pag.innerHTML = ''; return; }
+
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Înainte</button>`;
+
+  const range = [];
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || (i >= currentPage-2 && i <= currentPage+2)) {
+      range.push(i);
+    } else if (range[range.length-1] !== '…') {
+      range.push('…');
+    }
+  }
+  range.forEach(p => {
+    if (p === '…') {
+      html += `<span class="page-info">…</span>`;
+    } else {
+      html += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+    }
+  });
+
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Înapoi ›</button>`;
+  html += `<span class="page-info" style="margin-left:8px;">Pagina ${currentPage} din ${totalPages} (${total} măsuri)</span>`;
+  pag.innerHTML = html;
+}
+
+function goPage(p) {
+  const totalPages = Math.ceil(filteredMeasures.length / pageSize);
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderTable();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ============================================================
+//  PDF EXPORT
+// ============================================================
+function exportPDF() {
+  const overlay = document.getElementById('modal-overlay');
+  overlay.classList.add('show');
+
+  setTimeout(() => {
+    try {
+      generatePDF();
+    } catch (e) {
+      console.error(e);
+      alert('Eroare la generarea PDF: ' + e.message);
+    }
+    overlay.classList.remove('show');
+  }, 200);
+}
+
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timeStr = now.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+  const dateTimeStr = `${dateStr}, ora ${timeStr}`;
+
+  const PW = 297; // A4 landscape width
+  const PH = 210; // A4 landscape height
+  const M = 12;  // margin
+
+  // Compute report stats
+  const total = allMeasures.length;
+  const done = allMeasures.filter(m => m.status === 'finalizat').length;
+  const inProg = allMeasures.filter(m => m.status === 'in_curs').length;
+  const delay = allMeasures.filter(m => m.status === 'intarziat').length;
+  const pending = allMeasures.filter(m => m.status === 'neinceput').length;
+  const delayMeasures = allMeasures.filter(m => m.status === 'intarziat');
+
+  // Active filter info
+  const filterYear = document.getElementById('filter-year').value;
+  const filterObj = document.getElementById('filter-obj').value;
+  const filterStage = document.getElementById('filter-stage').value;
+  const filterStatus = document.getElementById('filter-status').value;
+
+  let pageNum = 0;
+
+  function addHeader(title) {
+    pageNum++;
+    if (pageNum > 1) doc.addPage();
+
+    // Dark blue header band
+    doc.setFillColor(26, 58, 107);
+    doc.rect(0, 0, PW, 28, 'F');
+
+    // Gold line
+    doc.setFillColor(200, 168, 75);
+    doc.rect(0, 28, PW, 1.5, 'F');
+
+    // Institution name
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('ADMINISTRATIA NATIONALA A PENITENCIARELOR', M, 9);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text('Strategia de Dezvoltare a Sistemului Penitenciar 2024-2030', M, 15);
+    doc.text('Aprobata prin Decizia nr. 742/27.12.2023 | Director General: Chestor dr. Dan HALCHIN', M, 20);
+
+    // Date on right
+    doc.setFontSize(8);
+    doc.text('Generat: ' + dateTimeStr, PW - M, 9, {align:'right'});
+    doc.text('Pagina ' + pageNum, PW - M, 15, {align:'right'});
+
+    // Page title
+    doc.setTextColor(26, 58, 107);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text(title, M, 38);
+
+    doc.setDrawColor(200, 168, 75);
+    doc.setLineWidth(0.4);
+    doc.line(M, 40, PW - M, 40);
+
+    return 44; // return Y position after header
+  }
+
+  function safe(str) {
+    if (!str) return '';
+    return str
+      .replace(/ș/g,'s').replace(/Ș/g,'S')
+      .replace(/ț/g,'t').replace(/Ț/g,'T')
+      .replace(/ă/g,'a').replace(/Ă/g,'A')
+      .replace(/â/g,'a').replace(/Â/g,'A')
+      .replace(/î/g,'i').replace(/Î/g,'I')
+      .replace(/é/g,'e').replace(/–/g,'-').replace(/—/g,'-')
+      .replace(/"/g,'"').replace(/"/g,'"').replace(/'/g,"'");
+  }
+
+  // ── PAGE 1: SUMMARY ──────────────────────────────────────
+  let y = addHeader('RAPORT DE STATUS – PLAN DE ACTIUNE 2024-2030');
+
+  // Summary boxes
+  const boxW = 42, boxH = 22, boxGap = 8;
+  const boxes = [
+    { label: 'Total masuri', val: total, color: [26,58,107], bg: [232,237,245] },
+    { label: 'Finalizate', val: done, color: [22,163,74], bg: [240,253,244] },
+    { label: 'In curs', val: inProg, color: [37,99,235], bg: [239,246,255] },
+    { label: 'Intarzieri', val: delay, color: [220,38,38], bg: [254,242,242] },
+    { label: 'Neinceput', val: pending, color: [107,114,128], bg: [243,244,246] },
+  ];
+  boxes.forEach((b, i) => {
+    const bx = M + i * (boxW + boxGap);
+    doc.setFillColor(...b.bg);
+    doc.roundedRect(bx, y, boxW, boxH, 3, 3, 'F');
+    doc.setTextColor(...b.color);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.text(String(b.val), bx + boxW/2, y + 12, {align:'center'});
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(80, 80, 80);
+    doc.text(b.label, bx + boxW/2, y + 19, {align:'center'});
+  });
+
+  y += boxH + 10;
+
+  // Progress bar
+  const barW = PW - 2*M;
+  doc.setFillColor(230, 230, 230);
+  doc.roundedRect(M, y, barW, 6, 2, 2, 'F');
+  if (total > 0) {
+    const doneW = barW * done / total;
+    const progW = barW * inProg / total;
+    const delW  = barW * delay / total;
+    let bx = M;
+    if (doneW > 0) { doc.setFillColor(22,163,74); doc.roundedRect(bx, y, doneW, 6, 2, 2, 'F'); bx += doneW; }
+    if (progW > 0) { doc.setFillColor(37,99,235); doc.roundedRect(bx, y, progW, 6, 2, 2, 'F'); bx += progW; }
+    if (delW  > 0) { doc.setFillColor(220,38,38); doc.roundedRect(bx, y, delW, 6, 2, 2, 'F'); }
+  }
+  y += 8;
+  doc.setFontSize(7); doc.setTextColor(80,80,80);
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+  doc.text(`Progres general: ${pct}% finalizat`, M, y);
+  y += 8;
+
+  // Per-objective summary table
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(26,58,107);
+  doc.text('Situatie pe obiective specifice:', M, y); y += 5;
+
+  // Table header
+  const cols = [M, M+10, M+55, M+78, M+101, M+124, M+147];
+  const colW = [10, 45, 23, 23, 23, 23, 43];
+  doc.setFillColor(26,58,107);
+  doc.rect(M, y, PW-2*M, 7, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  const headers = ['Ob.', 'Regiune', 'Total', 'Finalizate', 'In curs', 'Intarzieri', 'Unitati'];
+  headers.forEach((h,i) => doc.text(h, cols[i]+1, y+5));
+  y += 7;
+
+  OBIECTIVE.forEach((obj, idx) => {
+    const ms = allMeasures.filter(m => m.obiectiv === obj.id);
+    const msDone = ms.filter(m => m.status === 'finalizat').length;
+    const msInProg = ms.filter(m => m.status === 'in_curs').length;
+    const msDelay = ms.filter(m => m.status === 'intarziat').length;
+    const unitStr = obj.unitati.slice(0,2).map(u => safe(u.replace('Penitenciar ','')).substring(0,15)).join(', ') + (obj.unitati.length > 2 ? '...' : '');
+    const bg = idx % 2 === 0 ? [248,250,252] : [255,255,255];
+    doc.setFillColor(...bg);
+    doc.rect(M, y, PW-2*M, 6, 'F');
+    doc.setTextColor(40,40,40);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.text(String(obj.id), cols[0]+1, y+4.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(safe(obj.regiune), cols[1]+1, y+4.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text(String(ms.length), cols[2]+1, y+4.5);
+    doc.setTextColor(22,163,74); doc.text(String(msDone), cols[3]+1, y+4.5);
+    doc.setTextColor(37,99,235); doc.text(String(msInProg), cols[4]+1, y+4.5);
+    doc.setTextColor(msDelay > 0 ? 220 : 40, msDelay > 0 ? 38 : 40, msDelay > 0 ? 38 : 40);
+    doc.text(String(msDelay), cols[5]+1, y+4.5);
+    doc.setTextColor(80,80,80); doc.text(unitStr, cols[6]+1, y+4.5);
+    y += 6;
+    if (y > PH - 20) { y = addHeader('RAPORT DE STATUS (continuare)'); }
+  });
+
+  // ── PAGE 2+: DETAILED MEASURES TABLE ─────────────────────
+  const reportData = filteredMeasures.length < allMeasures.length ? filteredMeasures : allMeasures;
+
+  const groupedByObj = {};
+  reportData.forEach(m => {
+    if (!groupedByObj[m.obiectiv]) groupedByObj[m.obiectiv] = [];
+    groupedByObj[m.obiectiv].push(m);
+  });
+
+  const statusLabel = { neinceput: 'Neinceput', in_curs: 'In curs', finalizat: 'Finalizat', intarziat: 'INTARZIAT' };
+  const statusColors = {
+    neinceput: [107,114,128],
+    in_curs: [37,99,235],
+    finalizat: [22,163,74],
+    intarziat: [220,38,38]
+  };
+
+  // Column widths for detail table
+  const dCols = [M, M+12, M+32, M+50, M+67, M+170, M+220];
+  const dHeaders = ['Ob.','Etapa','An','Regiune','Imobile/Obiective','Responsabil','Status'];
+
+  function addDetailTableHeader(yy) {
+    doc.setFillColor(26,58,107);
+    doc.rect(M, yy, PW-2*M, 7, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    dHeaders.forEach((h,i) => doc.text(h, dCols[i]+1, yy+5));
+    return yy + 7;
+  }
+
+  y = addHeader('DETALIU MASURI – PLAN DE ACTIUNE 2024-2030');
+  if (filterYear || filterObj || filterStage || filterStatus) {
+    doc.setFontSize(7); doc.setTextColor(100,100,100);
+    let fi = 'Filtre active: ';
+    if (filterYear) fi += 'An=' + filterYear + '  ';
+    if (filterObj) fi += 'Obiectiv=' + filterObj + '  ';
+    if (filterStage) fi += 'Etapa=' + filterStage + '  ';
+    if (filterStatus) fi += 'Status=' + (filterStatus) + '  ';
+    doc.text(safe(fi), M, y); y += 5;
+  }
+  y = addDetailTableHeader(y);
+
+  reportData.forEach((m, idx) => {
+    const imobileLines = doc.splitTextToSize(safe(m.imobile), 98);
+    const rowH = Math.max(6, imobileLines.length * 3.5 + 2);
+
+    if (y + rowH > PH - 15) {
+      y = addHeader('DETALIU MASURI (continuare)');
+      y = addDetailTableHeader(y);
+    }
+
+    const bg = idx % 2 === 0 ? [248,250,252] : [255,255,255];
+    if (m.status === 'intarziat') doc.setFillColor(254,242,242);
+    else if (m.status === 'finalizat') doc.setFillColor(240,253,244);
+    else doc.setFillColor(...bg);
+    doc.rect(M, y, PW-2*M, rowH, 'F');
+
+    doc.setTextColor(40,40,40);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.text(String(m.obiectiv), dCols[0]+1, y + rowH/2 + 1.5);
+    doc.text('Et. ' + m.etapa, dCols[1]+1, y + rowH/2 + 1.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text(String(m.year), dCols[2]+1, y + rowH/2 + 1.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text(safe(m.regiune), dCols[3]+1, y + rowH/2 + 1.5);
+    doc.text(imobileLines, dCols[4]+1, y + 4);
+    doc.text(safe('Ord. tertiari credite'), dCols[5]+1, y + rowH/2 + 1.5);
+    doc.setTextColor(...statusColors[m.status]);
+    doc.setFont('helvetica', 'bold');
+    doc.text(statusLabel[m.status], dCols[6]+1, y + rowH/2 + 1.5);
+
+    if (m.note) {
+      doc.setTextColor(100,100,100);
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(6);
+      doc.text(safe('Nota: ' + m.note), dCols[4]+1, y + rowH - 1);
+    }
+
+    doc.setDrawColor(220,220,220);
+    doc.setLineWidth(0.2);
+    doc.line(M, y + rowH, PW - M, y + rowH);
+    y += rowH;
+  });
+
+  // ── PAGE: INTARZIERI ──────────────────────────────────────
+  y = addHeader('SECTIUNE INTARZIERI – MASURI CU DEPASIRE TERMEN');
+
+  doc.setFillColor(254, 242, 242);
+  doc.roundedRect(M, y, PW-2*M, 10, 2, 2, 'F');
+  doc.setFillColor(220, 38, 38);
+  doc.rect(M, y, 3, 10, 'F');
+  doc.setTextColor(220, 38, 38);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text(`ATENTIE: ${delay} masuri inregistreaza intarzieri la data de ${dateStr}`, M + 6, y + 6.5);
+  y += 14;
+
+  if (delayMeasures.length === 0) {
+    doc.setFillColor(240, 253, 244);
+    doc.roundedRect(M, y, PW-2*M, 14, 2, 2, 'F');
+    doc.setTextColor(22, 163, 74);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('Nu exista masuri cu intarzieri inregistrate.', PW/2, y+9, {align:'center'});
+  } else {
+    // Column headers for delay table
+    const dCols2 = [M, M+12, M+32, M+50, M+67, M+170, M+220, M+250];
+    const dH2 = ['Ob.','Etapa','An','Regiune','Imobile/Obiective','Responsabil','Note'];
+
+    doc.setFillColor(180,20,20);
+    doc.rect(M, y, PW-2*M, 7, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    dH2.forEach((h,i) => doc.text(h, dCols2[i]+1, y+5));
+    y += 7;
+
+    delayMeasures.forEach((m, idx) => {
+      const imobileLines2 = doc.splitTextToSize(safe(m.imobile), 98);
+      const noteLines2 = m.note ? doc.splitTextToSize(safe(m.note), 28) : [];
+      const rowH2 = Math.max(7, Math.max(imobileLines2.length, noteLines2.length) * 3.5 + 2);
+
+      if (y + rowH2 > PH - 15) {
+        y = addHeader('SECTIUNE INTARZIERI (continuare)');
+      }
+
+      doc.setFillColor(idx % 2 === 0 ? 255 : 254, idx % 2 === 0 ? 248 : 242, idx % 2 === 0 ? 248 : 242);
+      doc.rect(M, y, PW-2*M, rowH2, 'F');
+      doc.setFillColor(220,38,38);
+      doc.rect(M, y, 2, rowH2, 'F');
+
+      doc.setTextColor(40,40,40);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6.5);
+      doc.text(String(m.obiectiv), dCols2[0]+2, y + rowH2/2 + 1.5);
+      doc.text('Et. ' + m.etapa, dCols2[1]+1, y + rowH2/2 + 1.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(220,38,38);
+      doc.text(String(m.year), dCols2[2]+1, y + rowH2/2 + 1.5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(40,40,40);
+      doc.text(safe(m.regiune), dCols2[3]+1, y + rowH2/2 + 1.5);
+      doc.text(imobileLines2, dCols2[4]+1, y + 4);
+      doc.text(safe('Ord. tertiari credite'), dCols2[5]+1, y + rowH2/2 + 1.5);
+      if (noteLines2.length > 0) {
+        doc.setTextColor(100,50,50);
+        doc.setFont('helvetica', 'italic');
+        doc.text(noteLines2, dCols2[6]+1, y + 4);
+      }
+
+      doc.setDrawColor(220, 180, 180);
+      doc.setLineWidth(0.2);
+      doc.line(M, y + rowH2, PW - M, y + rowH2);
+      y += rowH2;
+    });
+
+    y += 8;
+    if (y > PH - 30) { y = addHeader('SECTIUNE INTARZIERI – Recomandari'); }
+
+    // Recommendations box
+    doc.setFillColor(255, 251, 235);
+    doc.roundedRect(M, y, PW-2*M, 30, 3, 3, 'F');
+    doc.setFillColor(200, 168, 75);
+    doc.rect(M, y, 3, 30, 'F');
+    doc.setTextColor(120, 80, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text('Recomandari pentru masuri cu intarzieri:', M+7, y+7);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    const recs = [
+      '1. Identificarea cauzelor intarzierilor si elaborarea unui plan de recuperare cu termene realiste.',
+      '2. Raportarea catre ANP – Aparat central in termen de 5 zile lucratoare de la constatarea depasirilor.',
+      '3. Prioritizarea alocarii resurselor bugetare pentru obiectivele cu risc de neconformare.',
+      '4. Analizarea posibilitatii de redistribuire a responsabilitatilor sau suplimentare a capacitatii de proiectare.',
+      '5. Actualizarea Planului semestrial de activitate si comunicarea stadiului catre ANP.'
+    ];
+    recs.forEach((r, i) => {
+      doc.text(safe(r), M+7, y+13+i*4);
+    });
+  }
+
+  // Save
+  const fname = `Raport-Status-ANP-${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.pdf`;
+  doc.save(fname);
+}
+</script>
+</body>
+</html>
